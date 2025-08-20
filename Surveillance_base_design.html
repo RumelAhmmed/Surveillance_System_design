@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mall Surveillance System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --secondary: #202124;
+            --accent: #34a853;
+            --danger: #ea4335;
+            --warning: #fbbc04;
+            --dark: #121212;
+            --card-bg: #1e1e1e;
+            --text-light: #e8eaed;
+            --text-muted: #9aa0a6;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #161616 0%, #111111 100%);
+            color: var(--text-light);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            padding-bottom: 60px; /* Space for footer */
+        }
+        
+        .header {
+            background: rgba(8, 8, 8, 0.85);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 15px 0;
+        }
+        
+        .main-bg {
+            padding: 30px 0 70px; /* Added bottom padding for footer */
+        }
+        
+        .dashboard-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+            margin-bottom: 24px;
+            padding: 20px;
+            transition: transform 0.3s ease;
+        }
+        
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.4);
+        }
+        
+        .dashboard-card h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--text-light);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 12px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .dashboard-card h2 i {
+            margin-right: 10px;
+            color: var(--primary);
+        }
+        
+.status-indicator {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 5px; /* or any value you prefer */
+    margin-top: 10px;
+}
+
+        
+        .status-active {
+            background-color: var(--accent);
+            box-shadow: 0 0 8px var(--accent);
+        }
+        
+        .status-inactive {
+            background-color: var(--danger);
+        }
+        
+        .alert-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--warning);
+        }
+        
+        .alert-critical {
+            border-left-color: var(--danger);
+            background: rgba(234, 67, 53, 0.1);
+        }
+        
+        .restricted-person {
+            background: rgba(234, 67, 53, 0.1);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .thumb-image {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-right: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .alert-unauthorized {
+            color: var(--danger);
+            font-weight: 600;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            border: none;
+            padding: 8px 20px;
+            border-radius: 6px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            background: #0d62c9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(26, 115, 232, 0.3);
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+            border: none;
+            padding: 8px 20px;
+            border-radius: 6px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-danger:hover {
+            background: #d32e20;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(234, 67, 53, 0.3);
+        }
+        
+        .form-control {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+            padding: 10px 15px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+        }
+        
+        .form-control:focus {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.2);
+            color: var(--text-light);
+        }
+        
+        .suspect-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        
+        .stats-card {
+            text-align: center;
+            padding: 20px 10px;
+        }
+        
+        .stats-card .number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 10px 0;
+        }
+        
+        .stats-card .label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .system-title {
+            font-size: 3rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            background: linear-gradient(to right, #4facfe 0%, #00f2fe 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 0;
+
+        }
+
+
+        
+        #alarm-status {
+            position: fixed;
+            top: 65px;
+            right: 20px;
+            padding: 15px 20px;
+            background: var(--danger);
+            color: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: 0 4px 20px rgba(234, 67, 53, 0.4);
+            animation: alarmFlash 1s infinite;
+        }
+        
+        @keyframes alarmFlash {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+        
+        .acknowledge-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: var(--text-light);
+            padding: 5px 15px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+        
+        .acknowledge-btn:hover {
+            background: rgba(26, 115, 232, 0.3);
+            color: white;
+        }
+        
+        .time-badge {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-right: 5px;
+            display: inline-block;
+            margin-bottom: 5px;
+        }
+        
+        /* Camera Grid Styles */
+        .camera-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .camera-grid-item {
+            position: relative;
+            aspect-ratio: 16/9;
+            background: #000;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+            transition: all 0.3s ease;
+        }
+        
+        .camera-grid-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+        }
+        
+        .camera-grid-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: all 0.3s ease;
+        }
+        
+        .camera-grid-item:hover img {
+            filter: brightness(0.7);
+        }
+        
+        .camera-grid-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            padding: 15px;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.7) 0%, transparent 30%);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            opacity: 1;
+            transition: opacity 0.3s ease;
+        }
+        
+        .camera-grid-item:hover .camera-grid-overlay {
+            opacity: 1;
+        }
+        
+        .camera-info {
+            color: white;
+            font-size: 0.9rem;
+        }
+        
+        .camera-info strong {
+            color: var(--primary);
+        }
+        
+        .camera-controls {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+        }
+        
+        .camera-grid-item:hover .camera-controls {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .camera-btn {
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+        
+        .camera-btn:hover {
+            background: rgba(26, 115, 232, 0.8);
+            transform: scale(1.1);
+        }
+        
+        .status-overlay {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.5);
+            color: var(--accent);
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            z-index: 10;
+            font-weight: bold;
+        }
+        
+        .recording-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: var(--danger);
+            border-radius: 50%;
+            margin-right: 5px;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 0.5; }
+            50% { opacity: 1; }
+            100% { opacity: 0.5; }
+        }
+        
+        /* Fullscreen Overlay */
+        .fullscreen-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        
+        .fullscreen-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        
+        .fullscreen-view {
+            width: 95%;
+            height: 95%;
+            background: #000;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .fullscreen-view img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        
+        .close-fullscreen {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            color: white;
+            background: rgba(0, 0, 0, 0.5);
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            z-index: 10;
+        }
+        
+        /* Responsive Adjustments */
+        @media (max-width: 992px) {
+            .camera-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .system-title {
+                font-size: 1.5rem;
+            }
+            
+            .stats-card .number {
+                font-size: 2rem;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .camera-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header .d-flex {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .header .d-flex > div {
+                margin-top: 10px;
+            }
+            
+            .stats-card .number {
+                font-size: 1.8rem;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .system-title {
+                font-size: 1.3rem;
+            }
+            
+            .dashboard-card h2 {
+                font-size: 1.1rem;
+            }
+            
+            .stats-card .number {
+                font-size: 1.5rem;
+            }
+        }
+        
+        /* Fixed footer styles */
+        .footer {
+            background: rgba(18, 18, 18, 0.95);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 20px 0;
+            text-align: center;
+            color: var(--text-light);
+            width: 100%;
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            z-index: 1000;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: #ffffff;
+            text-decoration: underline;
+        }
+
+        .footer-copyright {
+            font-size: 0.85rem;
+            opacity: 0.7;
+        }
+        
+        .footer-copyright a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+        
+        .footer-copyright a:hover {
+            text-decoration: underline;
+        }
+
+        /* Responsive footer adjustments */
+        @media (max-width: 768px) {
+            .footer {
+                padding: 15px 0;
+            }
+            
+            .footer-links {
+                gap: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .footer-links {
+                flex-direction: column;
+                gap: 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="alarm-status">
+        <i class="fas fa-bell me-2"></i>
+        🚨 ALARM ACTIVE (People Detected)
+        <button onclick="silenceAlarm()" class="btn btn-light btn-sm ms-3">Silence Alarm</button>
+    </div>
+
+    <header class="header justify-content-center">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="system-title">Surveillance System</h1>
+                </div>
+                <div class="d-flex align-items-center">
+                    <div class="me-4">
+                        <span class="status-indicator status-active"></span>
+                        <span>System Active</span>
+                    </div>
+                    <div class="text-end">
+                        <div id="current-time" class="fw-bold">00:00:00</div>
+                        <div class="text-white small">August 19, 2025</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <div class="main-bg">
+        <div class="container">
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="dashboard-card stats-card">
+                        <i class="fas fa-video fa-2x mb-2"></i>
+                        <div class="number">9</div>
+                        <div class="label">Active Cameras</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="dashboard-card stats-card">
+                        <i class="fas fa-exclamation-triangle fa-2x mb-2"></i>
+                        <div class="number">8</div>
+                        <div class="label">Active Alerts</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="dashboard-card stats-card">
+                        <i class="fas fa-user-secret fa-2x mb-2"></i>
+                        <div class="number">12</div>
+                        <div class="label">Suspected Persons</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="dashboard-card stats-card">
+                        <i class="fas fa-ban fa-2x mb-2"></i>
+                        <div class="number">3</div>
+                        <div class="label">Restricted Events</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Camera Grid Section -->
+            <div class="dashboard-card">
+                <h2><i class="fas fa-video"></i> Surveillance Grid System</h2>
+                <p class="text-white mb-3">Live feeds from all security cameras (hover to show controls)</p>
+                
+                <div class="camera-grid">
+                    <!-- Camera 1 -->
+                    <div class="camera-grid-item">
+                        <img src="https://images.unsplash.com/photo-1560448204-603b3fc33ddc?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="Main Entrance">
+                        <div class="camera-grid-overlay">
+                            <div class="camera-info">
+                                <strong>Main Entrance</strong> • Active • 1080p
+                            </div>
+                            <div class="camera-controls">
+                                <div class="camera-btn" onclick="toggleFullscreen(this)" data-src="https://images.unsplash.com/photo-1560448204-603b3fc33ddc?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" data-name="Main Entrance">
+                                    <i class="fas fa-expand"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="status-overlay">
+                            <span class="recording-indicator"></span> Recording
+                        </div>
+                    </div>
+                    
+                    <!-- Camera 2 -->
+                    <div class="camera-grid-item">
+                        <img src="https://images.unsplash.com/photo-1526470498-9ae73c665de8?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="Food Court">
+                        <div class="camera-grid-overlay">
+                            <div class="camera-info">
+                                <strong>Food Court</strong> • Active • 1080p
+                            </div>
+                            <div class="camera-controls">
+                                <div class="camera-btn" onclick="toggleFullscreen(this)" data-src="https://images.unsplash.com/photo-1526470498-9ae73c665de8?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" data-name="Food Court">
+                                    <i class="fas fa-expand"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="status-overlay">
+                            <span class="recording-indicator"></span> Recording
+                        </div>
+                    </div>
+                    
+                    <!-- Camera 3 -->
+                    <div class="camera-grid-item">
+                        <img src="https://images.unsplash.com/photo-1503387762-592deb58ef4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="North Wing">
+                        <div class="camera-grid-overlay">
+                            <div class="camera-info">
+                                <strong>North Wing</strong> • Active • 1080p
+                            </div>
+                            <div class="camera-controls">
+                                <div class="camera-btn" onclick="toggleFullscreen(this)" data-src="https://images.unsplash.com/photo-1503387762-592deb58ef4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" data-name="North Wing">
+                                    <i class="fas fa-expand"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="status-overlay">
+                            <span class="recording-indicator"></span> Recording
+                        </div>
+                    </div>
+                    
+                    <!-- Camera 4 -->
+                    <div class="camera-grid-item">
+                        <img src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="Parking Lot">
+                        <div class="camera-grid-overlay">
+                            <div class="camera-info">
+                                <strong>Parking Lot</strong> • Active • 1080p
+                            </div>
+                            <div class="camera-controls">
+                                <div class="camera-btn" onclick="toggleFullscreen(this)" data-src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" data-name="Parking Lot">
+                                    <i class="fas fa-expand"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="status-overlay">
+                            <span class="recording-indicator"></span> Recording
+                        </div>
+                    </div>
+                    
+                    <!-- Camera 5 -->
+                    <div class="camera-grid-item">
+                        <img src="https://images.unsplash.com/photo-1589652717521-10c0d092dea9?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="Security Office">
+                        <div class="camera-grid-overlay">
+                            <div class="camera-info">
+                                <strong>Security Office</strong> • Active • 1080p
+                            </div>
+                            <div class="camera-controls">
+                                <div class="camera-btn" onclick="toggleFullscreen(this)" data-src="https://images.unsplash.com/photo-1589652717521-10c0d092dea9?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" data-name="Security Office">
+                                    <i class="fas fa-expand"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="status-overlay">
+                            <span class="recording-indicator"></span> Recording
+                        </div>
+                    </div>
+                    
+                    <!-- Camera 6 -->
+                    <div class="camera-grid-item">
+                        <img src="https://images.unsplash.com/photo-1573164713988-8665fc963095?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="Service Area">
+                        <div class="camera-grid-overlay">
+                            <div class="camera-info">
+                                <strong>Service Area</strong> • Active • 1080p
+                            </div>
+                            <div class="camera-controls">
+                                <div class="camera-btn" onclick="toggleFullscreen(this)" data-src="https://images.unsplash.com/photo-1573164713988-8665fc963095?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" data-name="Service Area">
+                                    <i class="fas fa-expand"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="status-overlay">
+                            <span class="recording-indicator"></span> Recording
+                        </div>
+                    </div>
+                    
+                    <!-- Empty placeholders -->
+                    <div class="camera-grid-item" style="background: rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-plus-circle fa-3x" style="color: var(--text-muted); opacity: 0.3;"></i>
+                    </div>
+                    <div class="camera-grid-item" style="background: rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-plus-circle fa-3x" style="color: var(--text-muted); opacity: 0.3;"></i>
+                    </div>
+                    <div class="camera-grid-item" style="background: rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-plus-circle fa-3x" style="color: var(--text-muted); opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="dashboard-card">
+                                <h2><i class="fas fa-clock"></i> Restricted Hours</h2>
+                                <p class="text-white">Current restricted hours settings</p>
+                                <div class="mb-3">
+                                    <span class="time-badge">23:30 - 06:30</span>
+                                    <span class="time-badge">Holidays: Closed</span>
+                                </div>
+                                <div class="alert alert-dark">
+                                    <i class="fas fa-info-circle me-2"></i> Restricted hours are fixed from 11:30 PM to 6:30 AM
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="dashboard-card">
+                                <h2><i class="fas fa-user-shield"></i> Security Status</h2>
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>Perimeter Security:</span>
+                                        <span class="text-success">Active <i class="fas fa-check-circle"></i></span>
+                                    </div>
+                                    <div class="progress" style="height: 8px;">
+                                        <div class="progress-bar bg-success" style="width: 100%"></div>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>Access Control:</span>
+                                        <span class="text-success">Active <i class="fas fa-check-circle"></i></span>
+                                    </div>
+                                    <div class="progress" style="height: 8px;">
+                                        <div class="progress-bar bg-success" style="width: 95%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>AI Monitoring:</span>
+                                        <span class="text-warning">Partial <i class="fas fa-exclamation-triangle"></i></span>
+                                    </div>
+                                    <div class="progress" style="height: 8px;">
+                                        <div class="progress-bar bg-warning" style="width: 80%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-card">
+                        <h2><i class="fas fa-exclamation-circle"></i> People Detected During Restricted Hours</h2>
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="bg-danger rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="ms-3">
+                                <div class="fw-bold">Total Detections</div>
+                                <div class="fs-4">3</div>
+                            </div>
+                        </div>
+                        
+                        <div class="restricted-person">
+                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80" class="thumb-image">
+                            <div>
+                                <div><strong>Time:</strong> 2025-08-19 00:15:22</div>
+                                <div class="alert-unauthorized">Unauthorized Persons: 1</div>
+                                <div class="text-muted small">Location: North Wing Entrance</div>
+                            </div>
+                        </div>
+                        
+                        <div class="restricted-person">
+                            <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80" class="thumb-image">
+                            <div>
+                                <div><strong>Time:</strong> 2025-08-19 01:45:10</div>
+                                <div class="alert-unauthorized">Unauthorized Persons: 2</div>
+                                <div class="text-muted small">Location: Service Area</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4">
+                    <div class="dashboard-card">
+                        <h2><i class="fas fa-bell"></i> Recent Alerts</h2>
+                        
+                        <div class="alert-item alert-critical">
+                            <div class="d-flex justify-content-between">
+                                <div class="fw-bold text-danger">SECURITY BREACH</div>
+                                <div class="text-muted small">02:15 AM</div>
+                            </div>
+                            <div class="my-2">Unauthorized entry at Service Entrance</div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="badge bg-danger">Critical</span>
+                                <button class="acknowledge-btn">Acknowledge</button>
+                            </div>
+                        </div>
+                        
+                        <div class="alert-item">
+                            <div class="d-flex justify-content-between">
+                                <div class="fw-bold">LOITERING DETECTED</div>
+                                <div class="text-muted small">01:45 AM</div>
+                            </div>
+                            <div class="my-2">Suspicious activity near Storage Area</div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="badge bg-warning">Medium</span>
+                                <button class="acknowledge-btn">Acknowledge</button>
+                            </div>
+                        </div>
+                        
+                        <div class="alert-item">
+                            <div class="d-flex justify-content-between">
+                                <div class="fw-bold">MOTION DETECTED</div>
+                                <div class="text-muted small">00:30 AM</div>
+                            </div>
+                            <div class="my-2">Movement in restricted zone - North Wing</div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="badge bg-primary">Low</span>
+                                <button class="acknowledge-btn">Acknowledge</button>
+                            </div>
+                        </div>
+                        
+                        <div class="alert-item">
+                            <div class="d-flex justify-content-between">
+                                <div class="fw-bold">FACE RECOGNITION MATCH</div>
+                                <div class="text-muted small">Yesterday 11:20 PM</div>
+                            </div>
+                            <div class="my-2">Known suspect identified at Main Entrance</div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="badge bg-danger">Critical</span>
+                                <button class="acknowledge-btn">Acknowledge</button>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center mt-3">
+                            <button class="btn btn-sm btn-outline-light">View All Alerts</button>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-card">
+                        <h2><i class="fas fa-user-secret"></i> Suspected Persons</h2>
+                        
+                        <form id="suspectUploadForm" class="mb-4">
+                            <div class="mb-3">
+                                <input type="text" class="form-control" id="suspectName" placeholder="Suspect Name" required>
+                            </div>
+                            <div class="mb-3">
+                                <input type="file" class="form-control" id="suspectImage" accept="image/*" required>
+                            </div>
+                            <button type="button" class="btn btn-primary w-100" onclick="uploadSuspect()">
+                                <i class="fas fa-upload me-2"></i>Upload Suspect
+                            </button>
+                        </form>
+                        
+                        <h3 class="fs-5 mb-3">Current Suspects</h3>
+                        
+                        <div class="suspect-item">
+                            <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80" class="thumb-image" style="width: 60px; height: 60px;">
+                            <div class="flex-grow-1">
+                                <div class="fw-bold">Marcus Johnson</div>
+                                <div class="small text-muted">Added: Aug 12, 2025</div>
+                            </div>
+                            <button class="btn btn-sm btn-danger">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="suspect-item">
+                            <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80" class="thumb-image" style="width: 60px; height: 60px;">
+                            <div class="flex-grow-1">
+                                <div class="fw-bold">Sarah Williams</div>
+                                <div class="small text-muted">Added: Aug 10, 2025</div>
+                            </div>
+                            <button class="btn btn-sm btn-danger">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="suspect-item">
+                            <img src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80" class="thumb-image" style="width: 60px; height: 60px;">
+                            <div class="flex-grow-1">
+                                <div class="fw-bold">David Chen</div>
+                                <div class="small text-muted">Added: Aug 5, 2025</div>
+                            </div>
+                            <button class="btn btn-sm btn-danger">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="text-center mt-3">
+                            <button class="btn btn-sm btn-outline-light">Manage Suspect Database</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Fullscreen Camera Overlay -->
+    <div class="fullscreen-overlay" id="fullscreen-overlay">
+        <div class="fullscreen-view">
+            <img id="fullscreen-camera" src="" alt="Fullscreen Camera View">
+            <div class="camera-info p-3" style="position: absolute; top: 0; left: 0; background: rgba(0,0,0,0.7); color: white;">
+                <strong id="fullscreen-camera-name"></strong>
+            </div>
+            <button class="close-fullscreen" onclick="closeFullscreen()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    </div>
+    
+    <!-- Fixed footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-links">
+                <a href="#">Home</a>
+                <a href="#">System Status</a>
+                <a href="#">Alerts</a>
+                <a href="#">Camera Feeds</a>
+                <a href="#">Settings</a>
+            </div>
+            <div class="footer-copyright">
+                &copy; 2025 Mall Surveillance System &mdash; Powered by <a href="https://www.linkedin.com/in/md-ishtiak-alam-rafi-9413652a8/" target="_blank">Rafi</a> (NanoSoft)
+            </div>
+            <div class="footer-copyright">
+                Design by <a href="https://www.linkedin.com/in/rumel-ahmmed/" target="_blank">Rumel</a> (NanoSoft)
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Update current time
+        function updateTime() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString();
+            const dateStr = now.toLocaleDateString('en-US', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+            
+            document.getElementById('current-time').textContent = timeStr;
+        }
+        
+        setInterval(updateTime, 1000);
+        updateTime();
+        
+        // Alarm functions
+        function silenceAlarm() {
+            const alarmDiv = document.getElementById('alarm-status');
+            alarmDiv.style.display = 'none';
+            showNotification('Alarm silenced successfully');
+        }
+        
+        function showNotification(message) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = 'position-fixed bottom-0 end-0 p-3';
+            notification.style.zIndex = '1100';
+            
+            const toast = document.createElement('div');
+            toast.className = 'toast align-items-center text-white bg-success border-0';
+            toast.role = 'alert';
+            toast.setAttribute('aria-live', 'assertive');
+            toast.setAttribute('aria-atomic', 'true');
+            
+            toast.innerHTML = `
+                <div class="d-flex">
+                    <div class="toast-body">
+                        ${message}
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+            `;
+            
+            notification.appendChild(toast);
+            document.body.appendChild(notification);
+            
+            // Show the toast
+            const bsToast = new bootstrap.Toast(toast);
+            bsToast.show();
+            
+            // Remove after hiding
+            toast.addEventListener('hidden.bs.toast', function() {
+                notification.remove();
+            });
+        }
+        
+        // Simulate alarm after 3 seconds for demo
+        setTimeout(() => {
+            document.getElementById('alarm-status').style.display = 'flex';
+        }, 3000);
+        
+        // Simulate functions
+        function uploadSuspect() {
+            const name = document.getElementById('suspectName').value.trim();
+            if(name) {
+                showNotification(`Suspect "${name}" uploaded successfully`);
+                document.getElementById('suspectName').value = '';
+            } else {
+                showNotification('Please enter a suspect name', 'danger');
+            }
+        }
+        
+        // Fullscreen functionality
+        function toggleFullscreen(btn) {
+            const overlay = document.getElementById('fullscreen-overlay');
+            const fullscreenCamera = document.getElementById('fullscreen-camera');
+            const cameraName = document.getElementById('fullscreen-camera-name');
+            
+            fullscreenCamera.src = btn.getAttribute('data-src');
+            cameraName.textContent = btn.getAttribute('data-name');
+            overlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function closeFullscreen() {
+            const overlay = document.getElementById('fullscreen-overlay');
+            overlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+        
+        // Close fullscreen when clicking outside the image
+        document.getElementById('fullscreen-overlay').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeFullscreen();
+            }
+        });
+        
+        // Initialize night vision class
+        document.querySelector('style').textContent += `
+            .night-vision {
+                filter: grayscale(1) brightness(0.4) contrast(2) sepia(0.3) hue-rotate(60deg);
+            }
+        `;
+    </script>
+</body>
+</html>
